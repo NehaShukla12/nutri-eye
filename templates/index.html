@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Nutri Eye – Retinal Image Prediction</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 30px;
+            width: 90%;
+            max-width: 420px;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            color: #2e7d32;
+        }
+
+        p {
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px dashed #4CAF50;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        button:hover {
+            background: #388E3C;
+        }
+
+        img {
+            margin-top: 20px;
+            max-width: 100%;
+            border-radius: 10px;
+            display: none;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #result {
+            margin-top: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h1>NUTRI -EYE</h1>
+        <p>Upload a retina image to predict its disease category</p>
+
+        <input type="file" id="imageInput" accept="image/*">
+
+        <button onclick="predict()">Predict</button>
+
+        <img id="preview">
+
+        <div id="result"></div>
+
+        <footer>
+            AI-powered Image Analysis
+        </footer>
+    </div>
+
+    <script>
+        function predict() {
+            let fileInput = document.getElementById("imageInput");
+            let file = fileInput.files[0];
+
+            if (!file) {
+                alert("Please select an image first");
+                return;
+            }
+
+            // Preview image
+            let preview = document.getElementById("preview");
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+
+            let formData = new FormData();
+            formData.append("file", file);
+
+            document.getElementById("result").innerText = "Predicting...";
+
+            fetch("/predict", {
+                method: "POST",
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("result").innerText =
+                        `Prediction: ${data.prediction} (${data.confidence}% confidence)`;
+                })
+                .catch(error => {
+                    console.error(error);
+                    document.getElementById("result").innerText = "Something went wrong!";
+                });
+        }
+    </script>
+
+</body>
+
+</html>
